@@ -123,9 +123,9 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'futurekey.30@gmail.com'  # Change this
-EMAIL_HOST_PASSWORD = 'xexdbhemruvmydco'
-DEFAULT_FROM_EMAIL = 'futurekey.30@gmail.com'
+EMAIL_HOST_USER = 'onlineportal2026@gmail.com'  # Change this
+EMAIL_HOST_PASSWORD = 'dsrembjknbroxkzi'
+DEFAULT_FROM_EMAIL = 'onlineportal2026@gmail.com'
 
 # Crispy Forms
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
