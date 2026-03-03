@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Company Dashboard - SP_Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-2">Welcome back, {{ profile.company_name }}!</h2>
+                            <p class="mb-0">Manage your job postings and review applications.</p>
+                        </div>
+                        <div>
+                            <a href="{% url 'post_job' %}" class="btn btn-light me-2">
+                                <i class="fas fa-plus"></i> Post New Job
+                            </a>
+                            <a href="{% url 'edit_company_profile' %}" class="btn btn-outline-light">
+                                <i class="fas fa-edit"></i> Edit Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card stats-card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">Total Jobs</h6>
+                            <h3 class="mb-0">{{ total_jobs }}</h3>
+                        </div>
+                        <i class="fas fa-briefcase fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card stats-card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">Active Jobs</h6>
+                            <h3 class="mb-0">{{ active_jobs }}</h3>
+                        </div>
+                        <i class="fas fa-check-circle fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card stats-card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">Total Applications</h6>
+                            <h3 class="mb-0">{{ total_applications }}</h3>
+                        </div>
+                        <i class="fas fa-users fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Jobs -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Your Recent Job Postings</h5>
+                    <a href="{% url 'company_jobs' %}" class="btn btn-sm btn-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if jobs %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Job Title</th>
+                                        <th>Location</th>
+                                        <th>Posted Date</th>
+                                        <th>Applications</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for job in jobs %}
+                                    <tr>
+                                        <td>
+                                            <a href="{% url 'job_detail' job.slug %}" class="text-decoration-none">
+                                                {{ job.title }}
+                                            </a>
+                                        </td>
+                                        <td>{{ job.location }}</td>
+                                        <td>{{ job.posted_date|date:"d M Y" }}</td>
+                                        <td>
+                                            <span class="badge bg-info">{{ job.applications.count }}</span>
+                                        </td>
+                                        <td>
+                                            {% if job.is_active %}
+                                                <span class="badge bg-success">Active</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Inactive</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'view_applications' job.id %}" class="btn btn-sm btn-outline-primary">
+                                                View Applications
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                            <p class="text-muted mb-3">You haven't posted any jobs yet.</p>
+                            <a href="{% url 'post_job' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Post Your First Job
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

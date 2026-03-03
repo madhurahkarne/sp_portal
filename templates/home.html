@@ -1,0 +1,324 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SP_Portal - Your Career Starts Here{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Animations */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes fadeInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    @keyframes fadeInRight {
+        from {
+            opacity: 0;
+            transform: translateX(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    @keyframes zoomIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+    
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    
+    /* Animation Classes */
+    .animate-title {
+        animation: fadeInUp 1s ease forwards;
+    }
+    
+    .animate-subtitle {
+        animation: fadeInUp 1s ease 0.3s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+    
+    .animate-text {
+        animation: fadeInUp 1s ease 0.6s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+    
+    .animate-buttons {
+        animation: fadeInUp 1s ease 0.9s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+    
+    .animate-image {
+        animation: fadeInRight 1s ease 0.3s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+    
+    .stats-card {
+        animation: zoomIn 0.8s ease forwards;
+        opacity: 0;
+    }
+    
+    .stats-card:nth-child(1) {
+        animation-delay: 1.2s;
+    }
+    
+    .stats-card:nth-child(2) {
+        animation-delay: 1.4s;
+    }
+    
+    .job-card {
+        animation: fadeInUp 0.8s ease forwards;
+        opacity: 0;
+    }
+    
+    .job-card:nth-child(1) {
+        animation-delay: 1.6s;
+    }
+    
+    .job-card:nth-child(2) {
+        animation-delay: 1.8s;
+    }
+    
+    .job-card:nth-child(3) {
+        animation-delay: 2.0s;
+    }
+    
+    .cta-card {
+        animation: zoomIn 1s ease 2.2s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+    
+    .btn-browse {
+        animation: pulse 2s infinite 2.5s;
+    }
+    
+    .btn-create {
+        animation: float 3s infinite 2.5s;
+    }
+    
+    /* Icon Circle Styles (already in your code) */
+    .icon-circle {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+    
+    .stats-glow {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.3) 0%, transparent 70%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+    }
+    
+    .stats-card:hover .stats-glow {
+        opacity: 1;
+    }
+    
+    .stats-card {
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.3s ease;
+        min-height: 280px;
+        display: flex;
+        align-items: center;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-10px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="container text-white py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4 animate-title">Your Career Starts Here</h1>
+                <h2 class="h3 mb-4 animate-subtitle">Find Your Dream Internship & Job</h2>
+                <p class="lead mb-4 animate-text">Connect with top companies hiring students. Build your career with the right opportunity.</p>
+                <div class="d-flex gap-3 animate-buttons">
+                    <a href="{% url 'job_list' %}" class="btn btn-light btn-lg btn-browse">
+                        <i class="fas fa-search me-2"></i>Browse Jobs
+                    </a>
+                    <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg btn-create">
+                        <i class="fas fa-user-plus me-2"></i>Create Profile
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 animate-image">
+                <img src="https://static.vecteezy.com/system/resources/previews/027/309/250/large_2x/office-employee-with-ai-generated-free-png.png" alt="Hero Image" class="img-fluid rounded-3 shadow"> 
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5 stats-section">
+    <div class="container">
+        <div class="row justify-content-center g-4">
+            <!-- Active Jobs Card -->
+            <div class="col-lg-5 col-md-6">
+                <div class="card border-0 shadow-lg stats-card" style="background: linear-gradient(135deg, #4158D0, #C850C0);">
+                    <div class="card-body p-4 text-center">
+                        <div class="icon-circle mx-auto mb-3">
+                            <i class="fas fa-briefcase fa-3x text-white"></i>
+                        </div>
+                        <h2 class="stats-number text-white mb-2">175+</h2>
+                        <p class="stats-label text-white-50 mb-3">Active Jobs</p>
+                        <span class="badge bg-white text-primary px-4 py-2 rounded-pill">Latest Opportunities</span>
+                        <div class="stats-glow"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Students Hired Card -->
+            <div class="col-lg-5 col-md-6">
+                <div class="card border-0 shadow-lg stats-card" style="background: linear-gradient(135deg, #11998e, #38ef7d);">
+                    <div class="card-body p-4 text-center">
+                        <div class="icon-circle mx-auto mb-3">
+                            <i class="fas fa-user-graduate fa-3x text-white"></i>
+                        </div>
+                        <h2 class="stats-number text-white mb-2">5+</h2>
+                        <p class="stats-label text-white-50 mb-3">Students Hired</p>
+                        <span class="badge bg-white text-success px-4 py-2 rounded-pill">Success Stories</span>
+                        <div class="stats-glow"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Jobs Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Featured Jobs</h2>
+            <p class="lead text-muted">Latest opportunities for students</p>
+        </div>
+        
+        <div class="row">
+            {% for job in featured_jobs %}
+            <div class="col-md-4 mb-4">
+                <div class="card job-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            {% if job.company.company_logo %}
+                                <img src="{{ job.company.company_logo.url }}" alt="{{ job.company.company_name }}" class="rounded-circle me-3" width="50" height="50">
+                            {% else %}
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <h5 class="card-title mb-1">{{ job.title }}</h5>
+                                <p class="text-muted mb-0">{{ job.company.company_name }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <p class="mb-2"><i class="fas fa-map-marker-alt text-primary me-2"></i>{{ job.location }}</p>
+                            <p class="mb-2"><i class="fas fa-money-bill-alt text-success me-2"></i>
+                                {% if job.salary_min and job.salary_max %}
+                                    ₹{{ job.salary_min }} - ₹{{ job.salary_max }}
+                                {% else %}
+                                    Not Disclosed
+                                {% endif %}
+                                /{{ job.get_job_type_display }}
+                            </p>
+                            <p class="mb-2"><i class="fas fa-clock text-info me-2"></i>Posted {{ job.posted_date|timesince }} ago</p>
+                        </div>
+                        
+                        <p class="card-text">{{ job.description|truncatewords:20 }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-primary">{{ job.get_job_type_display }}</span>
+                            <a href="{% url 'job_detail' job.slug %}" class="btn btn-outline-primary btn-sm">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-briefcase fa-4x text-muted mb-3"></i>
+                <h4>No jobs available at the moment</h4>
+                <p class="text-muted">Please check back later</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{% url 'job_list' %}" class="btn btn-primary btn-lg">Browse All Jobs</a>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card bg-primary text-white p-5 text-center cta-card">
+                    <i class="fas fa-user-graduate fa-3x mb-3"></i>
+                    <h3 class="mb-3">For Students</h3>
+                    <p class="mb-4">Create your profile, upload resume, and apply to thousands of jobs and internships.</p>
+                    <div>
+                        <a href="{% url 'register' %}?type=student" class="btn btn-light btn-lg px-5">Get Started</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Verify Email - SP_Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body p-5 text-center">
+                    <i class="fas fa-envelope fa-4x text-primary mb-3"></i>
+                    <h2 class="mb-4">Verify Your Email</h2>
+                    
+                    <p class="mb-4">We've sent a verification code to <strong>{{ email }}</strong></p>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            {{ form.otp|as_crispy_field }}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">Verify OTP</button>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <p class="mb-0">Didn't receive the code? 
+                                <a href="{% url 'resend_otp' %}" class="text-primary">Resend OTP</a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}My Jobs - SP_Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-briefcase me-2 text-primary"></i>My Job Postings</h2>
+        <a href="{% url 'post_job' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Post New Job
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if jobs %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Job Title</th>
+                                <th>Location</th>
+                                <th>Posted Date</th>
+                                <th>Last Date</th>
+                                <th>Applications</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in jobs %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'job_detail' job.slug %}" class="text-decoration-none fw-bold">
+                                        {{ job.title }}
+                                    </a>
+                                </td>
+                                <td>{{ job.location }}</td>
+                                <td>{{ job.posted_date|date:"d M Y" }}</td>
+                                <td>{{ job.last_date|date:"d M Y" }}</td>
+                                <td>
+                                    <span class="badge bg-info">{{ job.applications.count }}</span>
+                                </td>
+                                <td>
+                                    {% if job.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'view_applications' job.id %}" class="btn btn-sm btn-primary" title="View Applications">
+                                            <i class="fas fa-users"></i>
+                                        </a>
+                                        <a href="{% url 'edit_job' job.slug %}" class="btn btn-sm btn-warning" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'delete_job' job.slug %}" class="btn btn-sm btn-danger" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-briefcase fa-4x text-muted mb-3"></i>
+                    <h4>No Jobs Posted Yet</h4>
+                    <p class="text-muted mb-4">Start posting jobs to find the best talent.</p>
+                    <a href="{% url 'post_job' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus me-2"></i>Post Your First Job
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

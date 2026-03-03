@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile - SP_Portal{% endblock %}
+
+{% block content %}
+<div class="profile-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center">
+                    <div class="me-4">
+                        {% if profile.profile_picture %}
+                            <img src="{{ profile.profile_picture.url }}" alt="{{ profile.full_name }}" class="profile-picture">
+                        {% else %}
+                            <div class="profile-picture bg-white text-primary d-flex align-items-center justify-content-center">
+                                <i class="fas fa-user-graduate fa-3x"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h1 class="mb-2">{{ profile.full_name }}</h1>
+                        <p class="mb-2"><i class="fas fa-graduation-cap me-2"></i>{{ profile.course }} - {{ profile.year_of_study }}</p>
+                        <p class="mb-0"><i class="fas fa-map-marker-alt me-2"></i>{{ profile.address|truncatechars:50 }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="{% url 'edit_student_profile' %}" class="btn btn-light me-2">
+                    <i class="fas fa-edit me-2"></i>Edit Profile
+                </a>
+                <a href="{% url 'student_dashboard' %}" class="btn btn-outline-light">
+                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <!-- Contact Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-address-card me-2 text-primary"></i>Contact Information</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><i class="fas fa-envelope text-muted me-2"></i>{{ profile.user.email }}</p>
+                    <p class="mb-2"><i class="fas fa-phone text-muted me-2"></i>{{ profile.phone_number }}</p>
+                    {% if profile.alternate_email %}
+                    <p class="mb-2"><i class="fas fa-envelope-open text-muted me-2"></i>{{ profile.alternate_email }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Social Links -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-share-alt me-2 text-primary"></i>Social Profiles</h5>
+                </div>
+                <div class="card-body">
+                    {% if profile.linkedin_url %}
+                    <p class="mb-2"><i class="fab fa-linkedin text-primary me-2"></i><a href="{{ profile.linkedin_url }}" target="_blank">LinkedIn Profile</a></p>
+                    {% endif %}
+                    {% if profile.github_url %}
+                    <p class="mb-2"><i class="fab fa-github text-dark me-2"></i><a href="{{ profile.github_url }}" target="_blank">GitHub Profile</a></p>
+                    {% endif %}
+                    {% if profile.portfolio_url %}
+                    <p class="mb-2"><i class="fas fa-globe text-info me-2"></i><a href="{{ profile.portfolio_url }}" target="_blank">Portfolio</a></p>
+                    {% endif %}
+                    {% if not profile.linkedin_url and not profile.github_url and not profile.portfolio_url %}
+                    <p class="text-muted mb-0">No social links added</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Resume -->
+            <div class="card mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-file-pdf me-2 text-danger"></i>Resume</h5>
+                    <form method="POST" action="{% url 'upload_resume' %}" enctype="multipart/form-data" class="d-inline">
+                        {% csrf_token %}
+                        <label for="resume-upload" class="btn btn-sm btn-primary mb-0">
+                            <i class="fas fa-upload"></i> Upload
+                        </label>
+                        <input type="file" id="resume-upload" name="resume" class="d-none" accept=".pdf,.doc,.docx" onchange="this.form.submit()">
+                    </form>
+                </div>
+                <div class="card-body">
+                    {% if profile.resume %}
+                        <a href="{{ profile.resume.url }}" class="btn btn-outline-primary w-100" target="_blank">
+                            <i class="fas fa-download me-2"></i>Download Resume
+                        </a>
+                    {% else %}
+                        <p class="text-muted mb-0">No resume uploaded</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <!-- Skills -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-code me-2 text-primary"></i>Skills</h5>
+                </div>
+                <div class="card-body">
+                    {% if profile.skills %}
+                        {% for skill in profile.skills.split %}
+                            <span class="skill-badge">{{ skill }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted mb-0">No skills added</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Education -->
+            <div class="card mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-graduation-cap me-2 text-primary"></i>Education</h5>
+                    <a href="{% url 'add_education' %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Add
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if education %}
+                        {% for edu in education %}
+                        <div class="education-item mb-3 pb-3 border-bottom">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-1">{{ edu.degree }}</h6>
+                                    <p class="text-muted mb-2">{{ edu.institution }}</p>
+                                    <small class="text-muted">Year: {{ edu.year }} | Percentage: {{ edu.percentage }}%</small>
+                                </div>
+                                <div>
+                                    <a href="#" class="text-danger" onclick="return confirm('Are you sure?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted mb-0">No education details added</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Experience -->
+            <div class="card mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-briefcase me-2 text-primary"></i>Work Experience</h5>
+                    <a href="{% url 'add_experience' %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Add
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if experience %}
+                        {% for exp in experience %}
+                        <div class="experience-item mb-3 pb-3 border-bottom">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-1">{{ exp.position }}</h6>
+                                    <p class="text-muted mb-2">{{ exp.company_name }}</p>
+                                    <small class="text-muted">
+                                        {{ exp.start_date|date:"M Y" }} - 
+                                        {% if exp.current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}
+                                    </small>
+                                    <p class="mt-2">{{ exp.description|truncatechars:100 }}</p>
+                                </div>
+                                <div>
+                                    <a href="#" class="text-danger" onclick="return confirm('Are you sure?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted mb-0">No work experience added</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Job Preferences -->
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-cog me-2 text-primary"></i>Job Preferences</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p class="mb-1"><strong>Job Types:</strong></p>
+                            <p class="text-muted">{{ profile.preferred_job_types }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="mb-1"><strong>Locations:</strong></p>
+                            <p class="text-muted">{{ profile.preferred_locations }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="mb-1"><strong>Expected Salary:</strong></p>
+                            <p class="text-muted">{{ profile.expected_salary }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

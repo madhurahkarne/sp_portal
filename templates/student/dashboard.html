@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Dashboard - SP_Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-2">Welcome back, {{ profile.full_name }}!</h2>
+                            <p class="mb-0">Your career journey continues here. Keep applying and growing!</p>
+                        </div>
+                        <div>
+                            <a href="{% url 'view_student_profile' %}" class="btn btn-light me-2">
+                                <i class="fas fa-user"></i> View Profile
+                            </a>
+                            <a href="{% url 'job_list' %}" class="btn btn-outline-light">
+                                <i class="fas fa-search"></i> Browse Jobs
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">Total Applications</h6>
+                            <h3 class="mb-0">{{ total_applications }}</h3>
+                        </div>
+                        <i class="fas fa-file-alt fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">Pending</h6>
+                            <h3 class="mb-0">{{ pending_applications }}</h3>
+                        </div>
+                        <i class="fas fa-clock fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">Reviewed</h6>
+                            <h3 class="mb-0">{{ reviewed_applications }}</h3>
+                        </div>
+                        <i class="fas fa-eye fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">Shortlisted</h6>
+                            <h3 class="mb-0">{{ shortlisted_applications }}</h3>
+                        </div>
+                        <i class="fas fa-star fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Applications -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Applications</h5>
+                    <a href="{% url 'my_applications' %}" class="btn btn-sm btn-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if applications %}
+                        {% for application in applications %}
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                            <div>
+                                <h6 class="mb-1">{{ application.job.title }}</h6>
+                                <p class="text-muted mb-1">{{ application.job.company.company_name }}</p>
+                                <small class="text-muted">Applied: {{ application.applied_date|date:"d M Y" }}</small>
+                            </div>
+                            <div>
+                                <span class="badge {% if application.status == 'pending' %}bg-warning{% elif application.status == 'reviewed' %}bg-info{% elif application.status == 'shortlisted' %}bg-success{% elif application.status == 'rejected' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                    {{ application.get_status_display }}
+                                </span>
+                                <a href="{% url 'job_detail' application.job.slug %}" class="btn btn-sm btn-outline-primary ms-2">View</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                            <p class="text-muted mb-3">No applications yet</p>
+                            <a href="{% url 'job_list' %}" class="btn btn-primary">Browse Jobs</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Saved Jobs -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Saved Jobs</h5>
+                    <a href="{% url 'saved_jobs' %}" class="btn btn-sm btn-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if saved_jobs %}
+                        {% for saved in saved_jobs %}
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                            <div>
+                                <h6 class="mb-1">{{ saved.job.title }}</h6>
+                                <p class="text-muted mb-1">{{ saved.job.company.company_name }}</p>
+                                <small class="text-muted">Saved: {{ saved.saved_date|date:"d M Y" }}</small>
+                            </div>
+                            <a href="{% url 'job_detail' saved.job.slug %}" class="btn btn-sm btn-outline-primary">View</a>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-bookmark fa-3x text-muted mb-3"></i>
+                            <p class="text-muted mb-3">No saved jobs</p>
+                            <a href="{% url 'job_list' %}" class="btn btn-primary">Browse Jobs</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

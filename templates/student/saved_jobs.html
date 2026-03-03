@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Saved Jobs - SP_Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-bookmark me-2 text-primary"></i>Saved Jobs</h2>
+        <a href="{% url 'job_list' %}" class="btn btn-primary">
+            <i class="fas fa-search me-2"></i>Browse More Jobs
+        </a>
+    </div>
+
+    <div class="row">
+        {% if saved_jobs %}
+            {% for saved in saved_jobs %}
+            <div class="col-md-6 mb-4">
+                <div class="card job-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <h5 class="card-title">{{ saved.job.title }}</h5>
+                            <form method="POST" action="{% url 'unsave_job' saved.job.slug %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-link text-danger p-0" onclick="return confirm('Remove from saved?')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                        <h6 class="text-primary mb-2">{{ saved.job.company.company_name }}</h6>
+                        <p class="mb-2">
+                            <i class="fas fa-map-marker-alt text-muted me-2"></i>{{ saved.job.location }}<br>
+                            <i class="fas fa-money-bill-alt text-muted me-2"></i>
+                            {% if saved.job.salary_min and saved.job.salary_max %}
+                                ₹{{ saved.job.salary_min }} - ₹{{ saved.job.salary_max }}
+                            {% else %}
+                                Not Disclosed
+                            {% endif %}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <small class="text-muted">Saved: {{ saved.saved_date|date:"d M Y" }}</small>
+                            <a href="{% url 'job_detail' saved.job.slug %}" class="btn btn-primary btn-sm">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-bookmark fa-4x text-muted mb-3"></i>
+                    <h4>No Saved Jobs</h4>
+                    <p class="text-muted mb-4">Save jobs you're interested in to apply later.</p>
+                    <a href="{% url 'job_list' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-search me-2"></i>Browse Jobs
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

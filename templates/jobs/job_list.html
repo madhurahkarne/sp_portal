@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Find Jobs - SP_Portal{% endblock %}
+
+{% block content %}
+<!-- Search Section -->
+<section class="py-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="container">
+        <form method="GET" class="row g-3">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="fas fa-search text-primary"></i></span>
+                    <input type="text" class="form-control form-control-lg" name="search" placeholder="Job title or company" value="{{ search }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="fas fa-map-marker-alt text-primary"></i></span>
+                    <input type="text" class="form-control form-control-lg" name="location" placeholder="Location" value="{{ location }}">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select form-control-lg" name="job_type">
+                    <option value="">Job Type</option>
+                    <option value="full_time" {% if job_type == 'full_time' %}selected{% endif %}>Full Time</option>
+                    <option value="part_time" {% if job_type == 'part_time' %}selected{% endif %}>Part Time</option>
+                    <option value="internship" {% if job_type == 'internship' %}selected{% endif %}>Internship</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-light btn-lg w-100">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<div class="container py-5">
+    <div class="row">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3 mb-4">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2 text-primary"></i>Filters</h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="mb-3">Categories</h6>
+                    <div class="list-group mb-4">
+                        <a href="{% url 'job_list' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if not selected_category %}active{% endif %}">
+                            All Categories
+                            <span class="badge bg-primary rounded-pill">{{ jobs.count }}</span>
+                        </a>
+                        {% for category in categories %}
+                        <a href="{% url 'job_list' %}?category={{ category.slug }}" 
+                           class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if selected_category == category.slug %}active{% endif %}">
+                            {{ category.name }}
+                            <span class="badge bg-primary rounded-pill">{{ category.job_set.count }}</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+
+                    <h6 class="mb-3">Experience Level</h6>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="exp_level" id="exp_fresher">
+                        <label class="form-check-label" for="exp_fresher">Fresher</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="exp_level" id="exp_1_2">
+                        <label class="form-check-label" for="exp_1_2">1-2 Years</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="exp_level" id="exp_2_5">
+                        <label class="form-check-label" for="exp_2_5">2-5 Years</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Job Listings -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4>Available Jobs <span class="text-muted">({{ jobs.count }})</span></h4>
+                <select class="form-select w-auto">
+                    <option>Sort by: Latest</option>
+                    <option>Sort by: Salary (High to Low)</option>
+                    <option>Sort by: Salary (Low to High)</option>
+                </select>
+            </div>
+            
+            {% for job in jobs %}
+            <div class="card mb-3 job-card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2 col-4 text-center mb-3 mb-md-0">
+                            {% if job.company.company_logo %}
+                                <img src="{{ job.company.company_logo.url }}" alt="{{ job.company.company_name }}" class="img-fluid rounded-circle" style="width: 80px; height: 80px; object-fit: cover;">
+                            {% else %}
+                                <div class="company-logo-placeholder mx-auto">
+                                    {{ job.company.company_name|first }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8 col-8">
+                            <h5 class="card-title">
+                                <a href="{% url 'job_detail' job.slug %}" class="text-decoration-none text-dark">
+                                    {{ job.title }}
+                                </a>
+                            </h5>
+                            <h6 class="text-primary mb-2">{{ job.company.company_name }}</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p class="mb-1"><i class="fas fa-map-marker-alt text-muted me-2"></i>{{ job.location }}</p>
+                                    <p class="mb-1"><i class="fas fa-clock text-muted me-2"></i>{{ job.get_job_type_display }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p class="mb-1"><i class="fas fa-money-bill-alt text-muted me-2"></i>
+                                        {% if job.salary_min and job.salary_max %}
+                                            ₹{{ job.salary_min }} - ₹{{ job.salary_max }}
+                                        {% else %}
+                                            Not Disclosed
+                                        {% endif %}
+                                    </p>
+                                    <p class="mb-1"><i class="fas fa-briefcase text-muted me-2"></i>{{ job.get_experience_level_display }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2 text-md-end mt-3 mt-md-0">
+                            <p class="text-muted small mb-2">
+                                <i class="far fa-clock"></i> {{ job.posted_date|timesince }} ago
+                            </p>
+                            <a href="{% url 'job_detail' job.slug %}" class="btn btn-primary btn-sm w-100">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <i class="fas fa-briefcase fa-4x text-muted mb-3"></i>
+                <h4>No jobs found</h4>
+                <p class="text-muted">Try adjusting your search filters</p>
+            </div>
+            {% endfor %}
+
+            <!-- Pagination -->
+            {% if jobs.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if jobs.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ jobs.previous_page_number }}">Previous</a></li>
+                    {% endif %}
+                    
+                    {% for i in jobs.paginator.page_range %}
+                        <li class="page-item {% if jobs.number == i %}active{% endif %}">
+                            <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+                        </li>
+                    {% endfor %}
+                    
+                    {% if jobs.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ jobs.next_page_number }}">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

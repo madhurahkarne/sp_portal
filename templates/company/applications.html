@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}Applications for {{ job.title }} - SP_Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'company_dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'company_jobs' %}">My Jobs</a></li>
+            <li class="breadcrumb-item active">Applications for {{ job.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-users me-2 text-primary"></i>Applications for {{ job.title }}</h2>
+        <span class="badge bg-primary p-3">Total: {{ applications.count }}</span>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-white">
+            <div class="row">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" placeholder="Search applicants..." id="searchInput">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="reviewed">Reviewed</option>
+                        <option value="shortlisted">Shortlisted</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="hired">Hired</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if applications %}
+                <div class="table-responsive">
+                    <table class="table table-hover" id="applicationsTable">
+                        <thead>
+                            <tr>
+                                <th>Applicant</th>
+                                <th>Applied Date</th>
+                                <th>Resume</th>
+                                <th>Expected Salary</th>
+                                <th>Notice Period</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for application in applications %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            {% if application.student.profile_picture %}
+                                                <img src="{{ application.student.profile_picture.url }}" alt="{{ application.student.full_name }}" class="rounded-circle" width="40" height="40">
+                                            {% else %}
+                                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                                    {{ application.student.full_name|first }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <strong>{{ application.student.full_name }}</strong><br>
+                                            <small class="text-muted">{{ application.student.course }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ application.applied_date|date:"d M Y" }}</td>
+                                <td>
+                                    {% if application.resume_used %}
+                                        <a href="{{ application.resume_used.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                            <i class="fas fa-download"></i> Resume
+                                        </a>
+                                    {% else %}
+                                        <span class="badge bg-secondary">No Resume</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ application.expected_salary|default:"Not specified" }}</td>
+                                <td>{{ application.notice_period|default:"Immediate" }}</td>
+                                <td>
+                                    <span class="badge {% if application.status == 'pending' %}bg-warning{% elif application.status == 'reviewed' %}bg-info{% elif application.status == 'shortlisted' %}bg-success{% elif application.status == 'rejected' %}bg-danger{% elif application.status == 'hired' %}bg-primary{% endif %} p-2">
+                                        {{ application.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button type="button" class="btn btn-sm btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+                                            Update Status
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <form method="POST" action="{% url 'update_application_status' application.id %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="status" value="reviewed">
+                                                    <button type="submit" class="dropdown-item">Mark as Reviewed</button>
+                                                </form>
+                                            </li>
+                                            <li>
+                                                <form method="POST" action="{% url 'update_application_status' application.id %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="status" value="shortlisted">
+                                                    <button type="submit" class="dropdown-item">Shortlist</button>
+                                                </form>
+                                            </li>
+                                            <li>
+                                                <form method="POST" action="{% url 'update_application_status' application.id %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="status" value="rejected">
+                                                    <button type="submit" class="dropdown-item text-danger">Reject</button>
+                                                </form>
+                                            </li>
+                                            <li>
+                                                <form method="POST" action="{% url 'update_application_status' application.id %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="status" value="hired">
+                                                    <button type="submit" class="dropdown-item text-success">Hire</button>
+                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                    <h4>No Applications Yet</h4>
+                    <p class="text-muted">No one has applied for this job yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('searchInput').addEventListener('keyup', function() {
+    var searchTerm = this.value.toLowerCase();
+    var rows = document.querySelectorAll('#applicationsTable tbody tr');
+    
+    rows.forEach(function(row) {
+        var text = row.textContent.toLowerCase();
+        row.style.display = text.includes(searchTerm) ? '' : 'none';
+    });
+});
+
+document.getElementById('statusFilter').addEventListener('change', function() {
+    var filterValue = this.value.toLowerCase();
+    var rows = document.querySelectorAll('#applicationsTable tbody tr');
+    
+    rows.forEach(function(row) {
+        var statusBadge = row.querySelector('.badge');
+        if (statusBadge) {
+            var statusText = statusBadge.textContent.toLowerCase();
+            if (filterValue === '' || statusText.includes(filterValue)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

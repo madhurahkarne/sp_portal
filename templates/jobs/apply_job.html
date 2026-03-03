@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Apply for {{ job.title }} - SP_Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'job_list' %}">Jobs</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'job_detail' job.slug %}">{{ job.title }}</a></li>
+                    <li class="breadcrumb-item active">Apply</li>
+                </ol>
+            </nav>
+
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-paper-plane me-2"></i>Apply for {{ job.title }}</h4>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Job Summary -->
+                    <div class="alert alert-info mb-4">
+                        <div class="d-flex align-items-center">
+                            {% if job.company.company_logo %}
+                                <img src="{{ job.company.company_logo.url }}" alt="{{ job.company.company_name }}" class="rounded-circle me-3" width="50" height="50">
+                            {% else %}
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <h5 class="mb-1">{{ job.title }}</h5>
+                                <p class="mb-0">{{ job.company.company_name }} - {{ job.location }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            {{ form.cover_letter|as_crispy_field }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.expected_salary|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.notice_period|as_crispy_field }}
+                            </div>
+                        </div>
+
+                        <!-- Resume Info -->
+                        <div class="alert alert-warning mb-4">
+                            <i class="fas fa-info-circle me-2"></i>
+                            You are applying with your uploaded resume. 
+                            <a href="{% url 'view_student_profile' %}" class="alert-link">Update resume</a> if needed.
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'job_detail' job.slug %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Application
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tips -->
+            <div class="card mt-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb text-warning me-2"></i>Application Tips</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>Customize your cover letter for this specific job</li>
+                        <li>Highlight relevant skills and experiences</li>
+                        <li>Proofread your application before submitting</li>
+                        <li>Make sure your resume is up to date</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

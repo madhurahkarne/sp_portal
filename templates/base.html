@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SP_Portal - Student Job Portal{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --success-color: #4cc9f0;
+            --danger-color: #f72585;
+            --warning-color: #f8961e;
+            --dark-color: #2b2d42;
+            --light-color: #f8f9fa;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color) !important;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .job-card {
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        
+        .footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 50px;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+        
+        .badge {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+        
+        .profile-picture {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 4px solid white;
+            object-fit: cover;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+            padding: 12px;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25);
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-briefcase me-2"></i>SP_Portal
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'about' %}">About Us</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'job_list' %}">Find Jobs</a>
+                    </li>
+                    
+                    {% if user.is_authenticated %}
+                        <!-- Logged in user - फक्त Student options दाखवा -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'student_dashboard' %}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'my_applications' %}">My Applications</a>
+                        </li>
+                        
+                        <!-- Dropdown for Profile and Saved Jobs -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle"></i> {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{% url 'view_student_profile' %}"><i class="fas fa-id-card me-2"></i>My Profile</a></li>
+                                <li><a class="dropdown-item" href="{% url 'saved_jobs' %}"><i class="fas fa-bookmark me-2"></i>Saved Jobs</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2 text-danger"></i>Logout</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <!-- Not logged in - Login/Signup दाखवा -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-primary ms-2" href="{% url 'register' %}">Sign Up</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    {% block content %}{% endblock %}
+
+    <!-- Footer
+   <footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <h5><i class="fas fa-briefcase me-2"></i>SP_Portal</h5>
+                <p>Your gateway to dream internships and jobs. Connect with top companies and build your career with the right opportunities.</p>
+            </div>
+            <div class="col-md-2 mb-4">
+                <h6>Quick Links</h6>
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'home' %}" class="text-white-50">Home</a></li>
+                    <li><a href="{% url 'job_list' %}" class="text-white-50">Find Jobs</a></li>
+                    <li><a href="#" class="text-white-50">About Us</a></li>
+                    <li><a href="#" class="text-white-50">Contact</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3 mb-4">
+                <h6>For Students</h6>
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'register' %}" class="text-white-50">Create Profile</a></li>
+                    <li><a href="{% url 'job_list' %}" class="text-white-50">Browse Jobs</a></li>
+                    <li><a href="#" class="text-white-50">Career Tips</a></li>
+                </ul>
+            </div>
+            <!-- For Companies section completely removed 
+            <!-- Empty column to maintain layout balance 
+            <div class="col-md-3 mb-4">
+                <!-- This column is intentionally left empty for spacing
+            </div>
+        </div>
+        <hr class="bg-light">
+        <div class="text-center">
+            <p class="mb-0">&copy; 2026 SP_Portal. All rights reserved.</p>
+        </div>
+    </div>
+</footer> -->
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <!-- About Section -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-briefcase me-2 text-primary"></i>SP_Portal
+                </h5>
+                <p class="text-muted small lh-base">
+                    Your gateway to dream internships and jobs. Connect with top companies and build your career with the right opportunities.
+                </p>
+             
+            </div>
+            
+            <!-- Quick Links -->
+            <div class="col-lg-2 col-md-6 mb-4 offset-lg-1">
+                <h6 class="fw-bold mb-3">Quick Links</h6>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <a href="{% url 'home' %}" class="text-decoration-none text-muted hover-primary">
+                            <i class="fas fa-chevron-right me-2 small"></i>Home
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="{% url 'job_list' %}" class="text-decoration-none text-muted hover-primary">
+                            <i class="fas fa-chevron-right me-2 small"></i>Find Jobs
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            <!-- For Students -->
+            <div class="col-lg-2 col-md-6 mb-4">
+                <h6 class="fw-bold mb-3">For Students</h6>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <a href="{% url 'register' %}" class="text-decoration-none text-muted hover-primary">
+                            <i class="fas fa-user-plus me-2"></i>Create Profile
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="{% url 'job_list' %}" class="text-decoration-none text-muted hover-primary">
+                            <i class="fas fa-search me-2"></i>Browse Jobs
+                        </a>
+                    </li>
+                   
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Contact Info -->
+            <div class="col-lg-3 col-md-6 mb-4">
+                <h6 class="fw-bold mb-3">Connect With Us</h6>
+                
+                <p class="text-muted small mb-1">
+                    <i class="fas fa-envelope me-2"></i>support@sp_portal.com
+                </p>
+                <p><a href="{% url 'about' %}" class="text-decoration-none text-muted hover-primary">
+                            <i class="fas fa-chevron-right me-2 small"></i>About Us
+                        </a>
+                </p>
+            </div>
+        </div>
+        
+        <!-- Divider -->
+        <hr class="my-4 bg-light opacity-25">
+        
+        <!-- Copyright -->
+        <div class="row">
+            <div class="col-12 text-center">
+                <p class="text-muted small mb-0">
+                    © 2026 <span class="fw-bold text-primary">SP_Portal</span>. All rights reserved. 
+                   
+                </p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Add this CSS to your style section -->
+<style>
+    .footer {
+        background-color: #2b2d42;
+        color: white;
+        padding: 50px 0 20px;
+        margin-top: 50px;
+    }
+    
+    .footer h5, .footer h6 {
+        color: white;
+        position: relative;
+        display: inline-block;
+    }
+    
+    .footer h6:after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: -8px;
+        width: 30px;
+        height: 2px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border-radius: 2px;
+    }
+    
+    .footer .text-muted {
+        color: rgba(255,255,255,0.7) !important;
+    }
+    
+    .footer a {
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+    
+    .footer .hover-primary:hover {
+        color: #667eea !important;
+        transform: translateX(5px);
+    }
+    
+    .footer .social-icons a {
+        width: 36px;
+        height: 36px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+    
+    .footer .social-icons a:hover {
+        background: #667eea;
+        color: white !important;
+        transform: translateY(-3px);
+    }
+    
+    .footer hr {
+        opacity: 0.1;
+    }
+    
+    .footer .badge {
+        font-weight: 500;
+        font-size: 0.8rem;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    @media (max-width: 768px) {
+        .footer {
+            text-align: center;
+        }
+        
+        .footer h6:after {
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .footer .d-flex {
+            justify-content: center;
+        }
+    }
+</style>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

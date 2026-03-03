@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login - SP_Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-container {
+        min-height: calc(100vh - 150px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 0;
+    }
+    
+    .login-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        background: white;
+        max-width: 400px;
+        width: 100%;
+        margin: 0 auto;
+    }
+    
+    .login-card .card-header {
+        background: #4361ee;
+        color: white;
+        text-align: center;
+        padding: 20px;
+        border-radius: 15px 15px 0 0;
+    }
+    
+    .login-card .card-header h2 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    
+    .login-card .card-header p {
+        opacity: 0.9;
+        font-size: 0.9rem;
+        margin-bottom: 0;
+    }
+    
+    .login-card .card-body {
+        padding: 30px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 5px;
+        display: block;
+        font-size: 0.9rem;
+    }
+    
+    .form-control {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 0.95rem;
+        width: 100%;
+        transition: border-color 0.2s;
+    }
+    
+    .form-control:focus {
+        border-color: #4361ee;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.1);
+    }
+    
+    .username-hint {
+        font-size: 0.8rem;
+        color: #666;
+        margin-top: 5px;
+    }
+    
+    .username-hint i {
+        color: #4361ee;
+        margin-right: 5px;
+    }
+    
+    .remember-me {
+        display: flex;
+        align-items: center;
+        margin: 15px 0;
+    }
+    
+    .remember-me input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin-right: 8px;
+        cursor: pointer;
+    }
+    
+    .remember-me label {
+        margin-bottom: 0;
+        cursor: pointer;
+        font-weight: normal;
+        color: #555;
+    }
+    
+    .btn-login {
+        background: #4361ee;
+        border: none;
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        color: white;
+        width: 100%;
+        cursor: pointer;
+        transition: background 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin: 5px 0 15px;
+    }
+    
+    .btn-login:hover {
+        background: #3a56d4;
+    }
+    
+    .login-footer {
+        text-align: center;
+        border-top: 1px solid #eee;
+        padding-top: 20px;
+    }
+    
+    .login-footer p {
+        margin-bottom: 5px;
+        color: #666;
+        font-size: 0.9rem;
+    }
+    
+    .login-footer a {
+        color: #4361ee;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    
+    .login-footer a:hover {
+        text-decoration: underline;
+    }
+    
+    @media (max-width: 576px) {
+        .login-card .card-body {
+            padding: 20px;
+        }
+        
+        .login-card .card-header h2 {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6 col-xl-5">
+                <div class="card login-card">
+                    <div class="card-header">
+                        <h2>Login to Your Account</h2>
+                        <p>Welcome back! Please enter your details</p>
+                    </div>
+                    
+                    <div class="card-body">
+                        <form method="POST">
+                            {% csrf_token %}
+                            
+                            <!-- Username Field -->
+                            <div class="form-group">
+                                <label>USERNAME</label>
+                                <input type="text" class="form-control" name="username" placeholder="Enter your username" required>
+                                <div class="username-hint">
+                                    <i class="fas fa-info-circle"></i>
+                                    Enter the username you used during registration
+                                </div>
+                            </div>
+                            
+                            <!-- Password Field -->
+                            <div class="form-group">
+                                <label>PASSWORD</label>
+                                <input type="password" class="form-control" name="password" placeholder="Enter your password" required>
+                            </div>
+                            
+                            <!-- Remember Me Checkbox -->
+                            <div class="remember-me">
+                                <input type="checkbox" name="remember" id="remember">
+                                <label for="remember">Remember me</label>
+                            </div>
+                            
+                            <!-- Login Button -->
+                            <button type="submit" class="btn-login">
+                                LOGIN
+                            </button>
+                            
+                            <!-- Footer Links -->
+                            <div class="login-footer">
+                                <p>
+                                    Don't have an account? 
+                                    <a href="{% url 'register' %}">Register here</a>
+                                </p>
+                                <!-- <a href="#" style="color: #666; font-size: 0.85rem;">Forgot password?</a> -->
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
